@@ -1,0 +1,126 @@
+version: "1.0"
+name: Tinitiate Retail Ontology & Semantic Layer
+database: ai_setup (PostgreSQL)
+
+# =====================================================================
+# 1. ONTOLOGY: Business entities, relationships, and domain rules
+# =====================================================================
+ontology:
+  entities:
+    Customer:
+      table: customers
+      primary_key: customer_id
+      description: A retail buyer who places orders.
+    Order:
+      table: orders
+      primary_key: order_id
+      description: A customer purchase transaction with lifecycle status.
+    OrderItem:
+      table: order_items
+      primary_key: order_item_id
+      description: A line item inside an order referencing a product.
+    Product:
+      table: products
+      primary_key: product_id
+      description: A sellable SKU belonging to a category.
+    Category:
+      table: categories
+      primary_key: category_id
+      description: Product classification hierarchy.
+    Payment:
+      table: payments
+      primary_key: payment_id
+      description: Payment attempt or settlement for an order.
+
+  relationships:
+    - name: customer_places_order
+      from: Order.customer_id
+      to: Customer.customer_id
+      cardinality: many_to_one
+    - name: order_has_items
+      from: OrderItem.order_id
+      to: Order.order_id
+      cardinality: many_to_one
+    - name: item_is_product
+      from: OrderItem.product_id
+      to: Product.product_id
+      cardinality: many_to_one
+    - name: product_in_category
+      from: Product.category_id
+      to: Category.category_id
+      cardinality: many_to_one
+    - name: order_has_payment
+      from: Payment.order_id
+      to: Order.order_id
+      cardinality: many_to_one
+
+  business_rules:
+    active_customer:
+      description: Exclude soft-deleted customers.
+      sql_filter: "c.is_deleted = FALSE"
+    recognized_order:
+      description: Exclude cancelled and returned orders from recognized revenue.
+      sql_filter: "o.status NOT IN ('cancelled', 'returned')"
+
+# =====================================================================
+# 2. SEMANTIC LAYER: Governed metrics & sliceable dimensions
+# =====================================================================
+semantic_layer:
+  metrics:
+    net_revenue:
+      label: Net Revenue
+      description: Recognized order revenue excluding cancelled and returned orders.
+      sql_expr: "ROUND(COALESCE(SUM(o.total_amount) FILTER (WHERE o.status NOT IN ('cancelled', 'returned')), 0), 2)"
+      grain: order
+    gross_order_value:
+      label: Gross Order Value
+      description: Total value of all orders regardless of status.
+      sql_expr: "ROUND(COALESCE(SUM(o.total_amount), 0), 2)"
+      grain: order
+    valid_order_count:
+      label: Valid Orders
+      description: Count of orders excluding cancelled and returned.
+      sql_expr: "COUNT(DISTINCT o.order_id) FILTER (WHERE o.status NOT IN ('cancelled', 'returned'))"
+      grain: order
+    total_orders:
+      label: Total Orders
+      description: Count of all orders across every status.
+      sql_expr: "COUNT(DISTINCT o.order_id)"
+      grain: order
+    avg_order_value:
+      label: Average Order Value (Valid)
+      description: Average total_amount across recognized orders.
+      sql_expr: "ROUND(COALESCE(AVG(o.total_amount) FILTER (WHERE o.status NOT IN ('cancelled', 'returned')), 0), 2)"
+      grain: order
+    units_sold:
+      label: Units Sold (Valid Orders)
+      description: Total item quantity across recognized orders.
+      sql_expr: "COALESCE(SUM(oi.quantity) FILTER (WHERE o.status NOT IN ('cancelled', 'returned')), 0)"
+      grain: order_item
+
+  dimensions:
+    order_status:
+      label: Order Status
+      sql_expr: "o.status"
+      joins: []
+    customer_city:
+      label: Customer City
+      sql_expr: "COALESCE(c.city, 'Unknown')"
+      joins:
+        - "JOIN customers c ON o.customer_id = c.customer_id"
+    category_name:
+      label: Product Category
+      sql_expr: "cat.category_name"
+      joins:
+        - "JOIN order_items oi ON o.order_id = oi.order_id"
+        - "JOIN products p ON oi.product_id = p.product_id"
+        - "JOIN categories cat ON p.category_id = cat.category_id"
+    payment_method:
+      label: Payment Method
+      sql_expr: "pay.payment_method"
+      joins:
+        - "JOIN payments pay ON o.order_id = pay.order_id"
+    order_month:
+      label: Order Month
+      sql_expr: "TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-MM')"
+      joins: []

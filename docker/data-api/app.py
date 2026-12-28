@@ -14,6 +14,7 @@ from ingest_service import (
     load_job_state,
     save_job_state,
 )
+from semantic_service import ask_semantic_question, load_semantic_spec, run_semantic_query
 
 app = FastAPI(title="Tinitiate AI Data Control, Kafka Queue & Reporting API")
 _producer: Producer | None = None
@@ -40,6 +41,41 @@ def health():
 @app.get("/api/report")
 def get_report():
     return build_report()
+
+
+class SemanticQueryRequest(BaseModel):
+    metric: str = Field(..., min_length=1, max_length=60)
+    dimension: str | None = Field(default=None, max_length=60)
+    limit: int = Field(default=10, ge=1, le=100)
+
+
+class SemanticAskRequest(BaseModel):
+    question: str = Field(..., min_length=2, max_length=300)
+    limit: int = Field(default=10, ge=1, le=100)
+
+
+@app.get("/api/semantic")
+def get_semantic_spec():
+    try:
+        return load_semantic_spec()
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.post("/api/semantic/query")
+def query_semantic_layer(req: SemanticQueryRequest):
+    try:
+        return run_semantic_query(req.metric, req.dimension, req.limit)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.post("/api/semantic/ask")
+def ask_semantic_layer(req: SemanticAskRequest):
+    try:
+        return ask_semantic_question(req.question, req.limit)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @app.get("/api/jobs/{job_id}")

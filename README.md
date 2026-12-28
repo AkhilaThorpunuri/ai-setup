@@ -4,8 +4,8 @@ Local development stack for AI work: relational, document, cache, search, object
 streaming and vector databases — all started from one Docker Compose file,
 `tinitiate-ai-onboarding.yml`.
 
-Sample datasets for these services are in `ai-development-source-data/` — see
-[source-data-readme.md](source-data-readme.md).
+Sample datasets for these services live in `ai-development-source-data/`.
+See [semantic_layer/architecture_ontology_semantic_layer.md](semantic_layer/architecture_ontology_semantic_layer.md) for the Ontology &amp; Semantic Layer flow diagram, and open **`http://localhost:8080/data-control`** for the Data Control &amp; Semantic Q&amp;A page.
 
 > **Local development only.** Every service uses the shared default credentials below.
 > Change them before exposing any port outside your machine.

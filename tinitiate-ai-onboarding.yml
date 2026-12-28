@@ -116,7 +116,10 @@ services:
         set -e
         mc alias set local http://minio:9000 ai_admin ai_admin_pw
         mc mb --ignore-existing "local/$$SEED_BUCKET"
-        mc mirror --overwrite           --exclude "_tools/*" --exclude "*/_tools/*"           --exclude "*/__pycache__/*" --exclude "*.pyc"           /source-data "local/$$SEED_BUCKET"
+        mc mirror --overwrite \
+          --exclude "_tools/*" --exclude "*/_tools/*" \
+          --exclude "*/__pycache__/*" --exclude "*.pyc" \
+          /source-data "local/$$SEED_BUCKET"
         echo "Seeded bucket $$SEED_BUCKET:"
         mc du "local/$$SEED_BUCKET"
 
@@ -147,6 +150,7 @@ services:
       JOB_STATE_DIR: /state
     volumes:
       - data_jobs_state:/state
+      - ./semantic_layer:/semantic_layer:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -182,6 +186,7 @@ services:
       JOB_STATE_DIR: /state
     volumes:
       - data_jobs_state:/state
+      - ./semantic_layer:/semantic_layer:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -335,6 +340,16 @@ services:
       timeout: 20s
       retries: 3
 
+  floci:
+    image: hectorvent/floci:latest
+    container_name: tinitiate-ai-floci
+    restart: unless-stopped
+    ports:
+      - "${FLOCI_PORT:-4566}:4566"
+    volumes:
+      - floci_data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+
 volumes:
   postgres_data:
   mongo_data:
@@ -347,3 +362,4 @@ volumes:
   milvus_etcd_data:
   milvus_minio_data:
   milvus_data:
+  floci_data:

@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data Control &amp; Retail Semantic Layer | Tinitiate AI Setup</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --primary: #0f4c81;
+      --accent: #0284c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+    }
+    header.hero {
+      background: linear-gradient(125deg, #0b2545 0%, #0f4c81 60%, #0284c7 100%);
+      color: #fff;
+      padding: 28px 20px;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header.hero h1 { margin: 0; font-size: 26px; }
+    header.hero p { margin: 6px 0 0; font-size: 14px; opacity: 0.9; }
+    .back-link {
+      color: #fff;
+      text-decoration: none;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .back-link:hover { background: rgba(255,255,255,0.26); }
+
+    main { padding: 24px 0 48px; display: flex; flex-direction: column; gap: 20px; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .panel-head h2 { margin: 0; font-size: 17px; }
+    .panel-sub { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field select, .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #0b3963; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-ghost {
+      background: #e2e8f0;
+      color: var(--ink);
+      border: none;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { background: #cbd5e1; }
+
+    .status-msg {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+    .status-msg.ok { display: block; background: #ecfdf5; border: 1px solid #86efac; color: #166534; }
+    .status-msg.err { display: block; background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .card {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.err { background: #fee2e2; color: #991b1b; }
+    .metric { font-size: 22px; font-weight: 800; color: var(--primary); }
+    .sub { font-size: 12px; color: #64748b; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .tab {
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: #fff; }
+    table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    table.tbl th, table.tbl td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+    table.tbl th { background: #f1f5f9; font-size: 12px; color: var(--muted); }
+    .num { font-weight: 700; color: var(--primary); }
+    pre.sql {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      overflow-x: auto;
+      margin: 10px 0 0;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="hero">
+    <div class="wrap hero-top">
+      <div>
+        <h1>Docker Data Control &amp; Retail Semantic Layer</h1>
+        <p>Manage PostgreSQL, MongoDB, MinIO, and Kafka queues, and query the PostgreSQL retail dataset (`ai_setup`) via Ontology &amp; Semantic Layer.</p>
+      </div>
+      <a class="back-link" href="/business-website-policy-documents/">&larr; Back to Websites Portal</a>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <main>
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>1. Post Data to Storage (via Kafka Queue)</h2>
+            <p class="panel-sub">Queues an ingestion job to Kafka topic <code>tinitiate-data-ingest</code> and writes records to the selected target.</p>
+          </div>
+        </div>
+        <form id="post-form" class="form-grid">
+          <div class="field">
+            <label for="store">Target Store</label>
+            <select id="store" required>
+              <option value="postgres">PostgreSQL (RDBMS)</option>
+              <option value="mongodb">MongoDB (NoSQL)</option>
+              <option value="minio">MinIO (Object Storage)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="target" id="target-label">Target PostgreSQL Table</label>
+            <select id="target" required></select>
+          </div>
+          <div class="field">
+            <label for="rows">How Many Rows</label>
+            <input id="rows" type="number" min="1" max="500" value="10" required />
+          </div>
+          <div class="field">
+            <button type="submit" class="btn-primary" id="submit-btn">Post Data</button>
+          </div>
+        </form>
+        <div id="post-status" class="status-msg"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>2. Live Data Status &amp; Reporting</h2>
+            <p class="panel-sub">Real-time row, document, object, and Kafka queue counts across your Docker stack.</p>
+          </div>
+          <button type="button" class="btn-ghost" id="refresh-btn">&#8635; Refresh Report</button>
+        </div>
+        <div class="cards" id="cards"></div>
+        <div class="tabs">
+          <button type="button" class="tab active" data-tab="postgres">PostgreSQL Tables</button>
+          <button type="button" class="tab" data-tab="mongodb">MongoDB Collections</button>
+          <button type="button" class="tab" data-tab="minio">MinIO Buckets &amp; Prefixes</button>
+          <button type="button" class="tab" data-tab="kafka">Kafka Queue Jobs</button>
+        </div>
+        <div id="table-wrap">Loading live report...</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>3. PostgreSQL Retail Ontology &amp; Semantic Layer (Plain English)</h2>
+            <p class="panel-sub">Queries the <code>ai_setup</code> retail tables (<code>orders</code>, <code>customers</code>, <code>products</code>, <code>categories</code>, <code>payments</code>) — separate from OceanX, Atlas, and Amerimed.</p>
+          </div>
+        </div>
+        <form id="sem-form" class="form-grid">
+          <div class="field" style="grid-column: span 2;">
+            <label for="sem-q">Ask a business question about PostgreSQL retail data</label>
+            <input id="sem-q" type="text" placeholder="e.g. What is net revenue by category?" value="What is net revenue by category?" required />
+          </div>
+          <div class="field">
+            <button type="submit" class="btn-primary" id="sem-btn">Ask Question</button>
+          </div>
+        </form>
+        <div class="tabs" style="margin-top:10px;">
+          <button type="button" class="btn-ghost sem-chip">What is net revenue by category?</button>
+          <button type="button" class="btn-ghost sem-chip">Show units sold by city</button>
+          <button type="button" class="btn-ghost sem-chip">Gross order value by status</button>
+          <button type="button" class="btn-ghost sem-chip">Net revenue by payment method</button>
+          <button type="button" class="btn-ghost sem-chip">Show monthly net revenue trend</button>
+        </div>
+        <div id="sem-result"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    let latestReport = null;
+    let activeTab = "postgres";
+
+    const PG_DEFAULT_TABLES = ["categories", "customers", "products", "orders", "order_items", "payments", "inventory"];
+    const MONGO_DEFAULT_COLLS = ["customers_100", "organizations_100", "people_100", "products_100", "bank_statements"];
+    const MINIO_DEFAULT_PREFIXES = ["custom-uploads", "business-data-dumps", "file-formats/csv"];
+
+    function updateTargetOptions() {
+      const store = document.getElementById("store").value;
+      const targetSelect = document.getElementById("target");
+      const label = document.getElementById("target-label");
+      let options = [];
+
+      if (store === "postgres") {
+        label.textContent = "Target PostgreSQL Table";
+        const liveTables = (latestReport?.postgres?.tables || []).map((t) => t.name).filter((n) => n !== "etl_batch_control");
+        options = liveTables.length ? liveTables : PG_DEFAULT_TABLES;
+      } else if (store === "mongodb") {
+        label.textContent = "Target MongoDB Collection";
+        const liveColls = (latestReport?.mongodb?.collections || []).map((c) => c.name);
+        options = Array.from(new Set([...liveColls, ...MONGO_DEFAULT_COLLS]));
+      } else {
+        label.textContent = "Target MinIO Folder / Prefix";
+        const livePrefixes = (latestReport?.minio?.prefixes || []).map((p) => p.prefix).filter((p) => p && p !== "(root)" && p !== "README.md");
+        options = Array.from(new Set([...MINIO_DEFAULT_PREFIXES, ...livePrefixes]));
+      }
+      targetSelect.innerHTML = options.map((o) => `<option value="${o}">${o}</option>`).join("");
+    }
+
+    async function loadReport() {
+      const wrap = document.getElementById("table-wrap");
+      try {
+        const resp = await fetch("/api/report");
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        latestReport = await resp.json();
+        renderCards();
+        renderTable();
+        updateTargetOptions();
+      } catch (err) {
+        wrap.innerHTML = `<div class="status-msg err" style="display:block">Failed to load report: ${err.message}</div>`;
+      }
+    }
+
+    function renderCards() {
+      if (!latestReport) return;
+      const pg = latestReport.postgres || {};
+      const mg = latestReport.mongodb || {};
+      const mn = latestReport.minio || {};
+      const kf = latestReport.kafka || {};
+      document.getElementById("cards").innerHTML = `
+        <div class="card">
+          <div class="card-head"><span>PostgreSQL (${pg.database || "ai_setup"})</span><span class="badge ${pg.status === "connected" ? "ok" : "err"}">${pg.status || "unknown"}</span></div>
+          <div class="metric">${(pg.total_rows ?? 0).toLocaleString()} rows</div>
+          <div class="sub">${(pg.tables || []).length} tables &middot; Structured RDBMS</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>MongoDB (${mg.database || "ai_setup"})</span><span class="badge ${mg.status === "connected" ? "ok" : "err"}">${mg.status || "unknown"}</span></div>
+          <div class="metric">${(mg.total_documents ?? 0).toLocaleString()} docs</div>
+          <div class="sub">${(mg.collections || []).length} collections &middot; NoSQL JSON</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>MinIO (${mn.bucket || "ai-source-data"})</span><span class="badge ${mn.status === "connected" ? "ok" : "err"}">${mn.status || "unknown"}</span></div>
+          <div class="metric">${(mn.total_objects ?? 0).toLocaleString()} files</div>
+          <div class="sub">${(mn.total_size_kb ?? 0).toLocaleString()} KB &middot; S3 Object Storage</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span>Kafka (${kf.topic || "tinitiate-data-ingest"})</span><span class="badge ${kf.status === "connected" ? "ok" : "err"}">${kf.status || "unknown"}</span></div>
+          <div class="metric">${(kf.recent_job_count ?? 0).toLocaleString()} jobs</div>
+          <div class="sub">SASL_PLAINTEXT &middot; Message Queue</div>
+        </div>
+      `;
+    }
+
+    function renderTable() {
+      if (!latestReport) return;
+      const wrap = document.getElementById("table-wrap");
+      if (activeTab === "postgres") {
+        const rows = latestReport.postgres?.tables || [];
+        wrap.innerHTML = `<table class="tbl"><thead><tr><th>Table Name</th><th>Row Count</th><th>Data Type</th></tr></thead><tbody>${rows.map((r) => `<tr><td><code>${r.name}</code></td><td class="num">${r.rows.toLocaleString()}</td><td>${r.data_type}</td></tr>`).join("")}</tbody></table>`;
+      } else if (activeTab === "mongodb") {
+        const rows = latestReport.mongodb?.collections || [];
+        wrap.innerHTML = `<table class="tbl"><thead><tr><th>Collection Name</th><th>Document Count</th><th>Data Type</th></tr></thead><tbody>${rows.map((r) => `<tr><td><code>${r.name}</code></td><td class="num">${r.documents.toLocaleString()}</td><td>${r.data_type}</td></tr>`).join("")}</tbody></table>`;
+      } else if (activeTab === "minio") {
+        const rows = latestReport.minio?.prefixes || [];
+        wrap.innerHTML = `<table class="tbl"><thead><tr><th>Folder / Prefix</th><th>Objects</th><th>Size (KB)</th><th>File Types</th></tr></thead><tbody>${rows.map((r) => `<tr><td><code>${r.prefix}</code></td><td class="num">${r.objects.toLocaleString()}</td><td>${r.size_kb.toLocaleString()}</td><td>${r.data_type}</td></tr>`).join("")}</tbody></table>`;
+      } else {
+        const jobs = latestReport.kafka?.jobs || [];
+        wrap.innerHTML = jobs.length
+          ? `<table class="tbl"><thead><tr><th>Job ID</th><th>Store</th><th>Target</th><th>Rows</th><th>Status</th><th>Kafka Offset</th></tr></thead><tbody>${jobs.map((j) => `<tr><td><code>${j.job_id}</code></td><td>${j.store}</td><td><code>${j.target}</code></td><td class="num">${j.rows}</td><td>${j.status}</td><td>p${j.kafka_partition ?? 0} @ ${j.kafka_offset ?? "-"}</td></tr>`).join("")}</tbody></table>`
+          : `<div class="sub">No Kafka ingest jobs queued yet. Use the Post Data form above to queue one.</div>`;
+      }
+    }
+
+    async function handlePostData(e) {
+      e.preventDefault();
+      const store = document.getElementById("store").value;
+      const target = document.getElementById("target").value;
+      const rows = parseInt(document.getElementById("rows").value, 10);
+      const btn = document.getElementById("submit-btn");
+      const msg = document.getElementById("post-status");
+
+      btn.disabled = true;
+      btn.textContent = "Queueing to Kafka...";
+      msg.className = "status-msg";
+      msg.textContent = "";
+
+      try {
+        const resp = await fetch("/api/post-data", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ store, target, rows }),
+        });
+        const queued = await resp.json();
+        if (!resp.ok) throw new Error(queued.detail || `HTTP ${resp.status}`);
+
+        msg.textContent = `Queued job ${queued.job_id} to Kafka (${queued.kafka_topic}, offset ${queued.kafka_offset ?? 0}). Waiting for worker...`;
+        msg.className = "status-msg ok";
+
+        let job = queued;
+        for (let i = 0; i < 30; i++) {
+          if (job.status === "completed" || job.status === "failed") break;
+          await new Promise((r) => setTimeout(r, 400));
+          const jResp = await fetch(`/api/jobs/${queued.job_id}`);
+          if (jResp.ok) job = await jResp.json();
+        }
+        if (job.status === "failed") throw new Error(job.error || "Kafka worker failed.");
+
+        msg.textContent = store === "minio"
+          ? `Kafka job ${job.job_id} completed: uploaded CSV with ${job.rows_in_csv} rows to ${job.object_key}.`
+          : `Kafka job ${job.job_id} completed (offset ${job.kafka_offset ?? 0}): posted ${job.inserted_count} record(s) into ${store.toUpperCase()} -> ${job.target}.`;
+        msg.className = "status-msg ok";
+        activeTab = store;
+        document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === store));
+        await loadReport();
+      } catch (err) {
+        msg.textContent = `Error posting data: ${err.message}`;
+        msg.className = "status-msg err";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Post Data";
+      }
+    }
+
+    async function handleSemanticAsk(e) {
+      e.preventDefault();
+      const q = document.getElementById("sem-q").value.trim();
+      const btn = document.getElementById("sem-btn");
+      const out = document.getElementById("sem-result");
+      if (!q) return;
+
+      btn.disabled = true;
+      btn.textContent = "Running...";
+      try {
+        const resp = await fetch("/api/semantic/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: q, limit: 10 }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || `HTTP ${resp.status}`);
+
+        const rows = data.rows || [];
+        const cols = rows.length ? Object.keys(rows[0]) : [];
+        const tableHtml = rows.length
+          ? `<table class="tbl"><thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${cols.map((c) => `<td>${r[c]}</td>`).join("")}</tr>`).join("")}</tbody></table>`
+          : `<div class="sub">No rows returned.</div>`;
+
+        out.innerHTML = `
+          <div class="status-msg ok" style="display:block;">
+            <strong>Matched Metric:</strong> ${data.metric_label} (<code>${data.metric}</code>)
+            ${data.dimension ? ` &middot; <strong>Dimension:</strong> <code>${data.dimension}</code>` : ""}
+            <br><span style="font-size:12px;">${data.metric_description}</span>
+          </div>
+          <pre class="sql">${data.sql}</pre>
+          ${tableHtml}
+        `;
+      } catch (err) {
+        out.innerHTML = `<div class="status-msg err" style="display:block">Error: ${err.message}</div>`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Ask Question";
+      }
+    }
+
+    document.getElementById("store").addEventListener("change", updateTargetOptions);
+    document.getElementById("refresh-btn").addEventListener("click", loadReport);
+    document.getElementById("post-form").addEventListener("submit", handlePostData);
+    document.getElementById("sem-form").addEventListener("submit", handleSemanticAsk);
+    document.querySelectorAll(".tab").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeTab = b.dataset.tab;
+        document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === b));
+        renderTable();
+      });
+    });
+    document.querySelectorAll(".sem-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.getElementById("sem-q").value = chip.textContent;
+        document.getElementById("sem-form").requestSubmit();
+      });
+    });
+
+    updateTargetOptions();
+    loadReport();
+  </script>
+</body>
+
+</html>
