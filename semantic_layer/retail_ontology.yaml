@@ -31,6 +31,10 @@ ontology:
       table: payments
       primary_key: payment_id
       description: Payment attempt or settlement for an order.
+    Inventory:
+      table: inventory
+      primary_key: inventory_id
+      description: Stock quantity on hand per product and warehouse.
 
   relationships:
     - name: customer_places_order
@@ -52,6 +56,10 @@ ontology:
     - name: order_has_payment
       from: Payment.order_id
       to: Order.order_id
+      cardinality: many_to_one
+    - name: product_has_inventory
+      from: Inventory.product_id
+      to: Product.product_id
       cardinality: many_to_one
 
   business_rules:
@@ -97,6 +105,11 @@ semantic_layer:
       description: Total item quantity across recognized orders.
       sql_expr: "COALESCE(SUM(oi.quantity) FILTER (WHERE o.status NOT IN ('cancelled', 'returned')), 0)"
       grain: order_item
+    stock_on_hand:
+      label: Stock On Hand
+      description: Total inventory units currently stocked across warehouses.
+      sql_expr: "COALESCE(SUM(inv.quantity_on_hand), 0)"
+      grain: inventory
 
   dimensions:
     order_status:
@@ -115,6 +128,17 @@ semantic_layer:
         - "JOIN order_items oi ON o.order_id = oi.order_id"
         - "JOIN products p ON oi.product_id = p.product_id"
         - "JOIN categories cat ON p.category_id = cat.category_id"
+    product_name:
+      label: Product Name
+      sql_expr: "p.product_name"
+      joins:
+        - "JOIN order_items oi ON o.order_id = oi.order_id"
+        - "JOIN products p ON oi.product_id = p.product_id"
+    customer_name:
+      label: Customer Name
+      sql_expr: "c.first_name || ' ' || c.last_name"
+      joins:
+        - "JOIN customers c ON o.customer_id = c.customer_id"
     payment_method:
       label: Payment Method
       sql_expr: "pay.payment_method"
@@ -123,4 +147,8 @@ semantic_layer:
     order_month:
       label: Order Month
       sql_expr: "TO_CHAR(DATE_TRUNC('month', o.order_date), 'YYYY-MM')"
+      joins: []
+    warehouse_location:
+      label: Warehouse Location
+      sql_expr: "inv.warehouse_location"
       joins: []

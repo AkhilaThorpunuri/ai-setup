@@ -6,6 +6,7 @@ streaming and vector databases — all started from one Docker Compose file,
 
 Sample datasets for these services live in `ai-development-source-data/`.
 See [semantic_layer/architecture_ontology_semantic_layer.md](semantic_layer/architecture_ontology_semantic_layer.md) for the Ontology &amp; Semantic Layer flow diagram, and open **`http://localhost:8080/data-control`** for the Data Control &amp; Semantic Q&amp;A page.
+To connect via MCP (stdio or `--transport streamable-http`), run `python semantic_layer/mcp_server.py`.
 
 > **Local development only.** Every service uses the shared default credentials below.
 > Change them before exposing any port outside your machine.

@@ -12,3 +12,6 @@ crewai
 numpy
 pandas
 mlflow
+mcp
+requests
+pyyaml

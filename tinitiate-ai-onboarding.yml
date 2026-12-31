@@ -148,6 +148,9 @@ services:
       KAFKA_PASSWORD: ${KAFKA_PASSWORD:-ai_admin_pw}
       KAFKA_TOPIC: tinitiate-data-ingest
       JOB_STATE_DIR: /state
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
     volumes:
       - data_jobs_state:/state
       - ./semantic_layer:/semantic_layer:ro
@@ -184,6 +187,9 @@ services:
       KAFKA_PASSWORD: ${KAFKA_PASSWORD:-ai_admin_pw}
       KAFKA_TOPIC: tinitiate-data-ingest
       JOB_STATE_DIR: /state
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
     volumes:
       - data_jobs_state:/state
       - ./semantic_layer:/semantic_layer:ro
